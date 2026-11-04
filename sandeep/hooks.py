@@ -133,6 +133,11 @@ doctype_js = {"Sales Order" : "public/js/sales_order.js"}
 # 	"ToDo": "custom_app.overrides.CustomToDo"
 # }
 
+# After Migrate Events
+# ---------------
+# Hook on site after migrate
+after_migrate = "sandeep.migrate.after_migrate"
+
 # Document Events
 # ---------------
 # Hook on document methods and events
@@ -143,7 +148,8 @@ doc_events = {
 	},
     "Sales Invoice": {
 		"validate": ["sandeep.api.check_for_valid_rate_and_discount",
-               		 "sandeep.api.fetch_customer_po_and_set_in_user_remarks"],
+               		 "sandeep.api.fetch_customer_po_and_set_in_user_remarks",
+               		 "sandeep.api.set_export_with_gst_based_on_company_limit"],
 	}
 }
 

@@ -25,3 +25,30 @@ def fetch_customer_po_and_set_in_user_remarks(doc, method):
         po_no_str = ""
 
     doc.custom_user_remarks = po_no_str
+
+def set_export_with_gst_based_on_company_limit(doc, method):
+    # run on first save, and later only when grand total changes,
+    # so a manual tick/untick is kept if the total stays the same
+    if doc.gst_category != "Overseas":
+        return
+    if not doc.is_new() and not doc.has_value_changed("grand_total"):
+        return
+
+    igst_limit = frappe.db.get_value("Company", doc.company, "custom_export_on_payment_of_igst_above_value")
+    if not igst_limit:
+        return
+
+    if doc.grand_total >= igst_limit and not doc.is_export_with_gst:
+        doc.is_export_with_gst = 1
+        frappe.msgprint(
+            "'Is Export With Payment of GST' has been checked automatically, as Grand Total has reached the company's IGST limit.",
+            alert=True,
+            indicator="blue",
+        )
+    elif doc.grand_total < igst_limit and doc.is_export_with_gst:
+        doc.is_export_with_gst = 0
+        frappe.msgprint(
+            "'Is Export With Payment of GST' has been unchecked automatically, as Grand Total is below the company's IGST limit.",
+            alert=True,
+            indicator="orange",
+        )
