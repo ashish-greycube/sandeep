@@ -1,9 +1,11 @@
 import frappe
+from frappe import _
 
 def check_for_valid_rate_and_discount(doc, method):
     for row in doc.items:
         if row.price_list_rate < row.rate:
-            frappe.throw("Standard Rate can not be less than Discounted Rate.")
+            # translatable message
+            frappe.throw(_("Standard Rate can not be less than Discounted Rate."))
 
 def fetch_customer_po_and_set_in_user_remarks(doc, method):
     unique_so_list = []
@@ -18,7 +20,6 @@ def fetch_customer_po_and_set_in_user_remarks(doc, method):
             customer_po_number = frappe.db.get_value("Sales Order", so, "po_no")
             if customer_po_number and customer_po_number not in po_no_list:
                 po_no_list.append(customer_po_number)
-    print(po_no_list,"===========================")
     if len(po_no_list)>0:
         po_no_str = ", ".join(po_no_list)
     else :
@@ -41,14 +42,16 @@ def set_export_with_gst_based_on_company_limit(doc, method):
     if doc.grand_total >= igst_limit and not doc.is_export_with_gst:
         doc.is_export_with_gst = 1
         frappe.msgprint(
-            "'Is Export With Payment of GST' has been checked automatically, as Grand Total has reached the company's IGST limit.",
+            # translatable message
+            _("'Is Export With Payment of GST' has been checked automatically, as Grand Total has reached the company's IGST limit."),
             alert=True,
             indicator="blue",
         )
     elif doc.grand_total < igst_limit and doc.is_export_with_gst:
         doc.is_export_with_gst = 0
         frappe.msgprint(
-            "'Is Export With Payment of GST' has been unchecked automatically, as Grand Total is below the company's IGST limit.",
+            # translatable message
+            _("'Is Export With Payment of GST' has been unchecked automatically, as Grand Total is below the company's IGST limit."),
             alert=True,
             indicator="orange",
         )
